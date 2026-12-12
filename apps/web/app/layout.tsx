@@ -22,8 +22,20 @@ const fontMono = Geist_Mono({
 
 initServerI18next(i18nConfig);
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return {
+    ...METADATA,
+    // Pages set only their own name (utils/page-title.ts)
+    title: { default: t("metadata.title"), template: "%s | Aura" },
+    description: t("metadata.description"),
+  };
+}
+
+const METADATA: Metadata = {
   applicationName: "Aura",
+  // The app is private (behind sign-in), so search engines stay out
+  robots: { index: false, follow: false },
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [

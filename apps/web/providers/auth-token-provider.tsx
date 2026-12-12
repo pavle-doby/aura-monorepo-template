@@ -9,6 +9,7 @@ import {
   getRefreshToken,
   saveAuthTokens,
 } from "@/utils/token-storage";
+import { posthogAdapter } from "@/adapters";
 
 configureTokenProviders({
   getToken: async () => getAccessToken(),
@@ -38,6 +39,7 @@ function isPublicRoute(pathname: string): boolean {
 }
 
 function redirectToLogin(): void {
+  posthogAdapter.reset();
   clearAuthTokens();
 
   const { pathname, search } = window.location;

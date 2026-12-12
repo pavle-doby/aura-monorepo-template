@@ -17,7 +17,7 @@ type PageHeaderProps = {
 
 export function PageHeader({ title, titleClassName, search, action, className }: PageHeaderProps) {
   return (
-    <div className={cn("flex items-center gap-4 border-b px-4 py-3 md:px-6", className)}>
+    <div className={cn("flex h-15 shrink-0 items-center gap-4 border-b px-4 md:px-6", className)}>
       <h1 className={cn("text-xl font-semibold", titleClassName)}>{title}</h1>
       {search && (
         <div className="relative flex-1">

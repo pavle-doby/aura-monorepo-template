@@ -4,17 +4,30 @@
  * Aura API
  * OpenAPI spec version: 1.0.0
  */
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
   UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult,
 } from "@tanstack/react-query";
 
 import type {
   AuthForgotPasswordBody,
   AuthForgotPasswordDefault,
+  AuthGoogleBody,
+  AuthGoogleDefault,
+  AuthGoogleUrl200,
+  AuthGoogleUrlDefault,
+  AuthGoogleUrlParams,
   AuthLoginBody,
   AuthLoginDefault,
   AuthRefreshTokenBody,
@@ -34,6 +47,21 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === "queryKey") continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
 
 export const authSignUp = (
   authSignUpBody: AuthSignUpBody,
@@ -188,6 +216,195 @@ export const useAuthLogin = <TError = AuthLoginDefault, TContext = unknown>(
   TContext
 > => {
   return useMutation(getAuthLoginMutationOptions(options), queryClient);
+};
+export const authGoogleUrl = (
+  params?: AuthGoogleUrlParams,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<AuthGoogleUrl200>(
+    { url: `/v1/auth/google/url`, method: "GET", params, signal },
+    options
+  );
+};
+
+export const getAuthGoogleUrlQueryKey = (params?: AuthGoogleUrlParams) => {
+  return [`/v1/auth/google/url`, ...(params ? [params] : [])] as const;
+};
+
+export const getAuthGoogleUrlQueryOptions = <
+  TData = Awaited<ReturnType<typeof authGoogleUrl>>,
+  TError = AuthGoogleUrlDefault,
+>(
+  params?: AuthGoogleUrlParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authGoogleUrl>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  }
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAuthGoogleUrlQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof authGoogleUrl>>> = ({ signal }) =>
+    authGoogleUrl(params, requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof authGoogleUrl>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AuthGoogleUrlQueryResult = NonNullable<Awaited<ReturnType<typeof authGoogleUrl>>>;
+export type AuthGoogleUrlQueryError = AuthGoogleUrlDefault;
+
+export function useAuthGoogleUrl<
+  TData = Awaited<ReturnType<typeof authGoogleUrl>>,
+  TError = AuthGoogleUrlDefault,
+>(
+  params: undefined | AuthGoogleUrlParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof authGoogleUrl>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authGoogleUrl>>,
+          TError,
+          Awaited<ReturnType<typeof authGoogleUrl>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthGoogleUrl<
+  TData = Awaited<ReturnType<typeof authGoogleUrl>>,
+  TError = AuthGoogleUrlDefault,
+>(
+  params?: AuthGoogleUrlParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authGoogleUrl>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof authGoogleUrl>>,
+          TError,
+          Awaited<ReturnType<typeof authGoogleUrl>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useAuthGoogleUrl<
+  TData = Awaited<ReturnType<typeof authGoogleUrl>>,
+  TError = AuthGoogleUrlDefault,
+>(
+  params?: AuthGoogleUrlParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authGoogleUrl>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useAuthGoogleUrl<
+  TData = Awaited<ReturnType<typeof authGoogleUrl>>,
+  TError = AuthGoogleUrlDefault,
+>(
+  params?: AuthGoogleUrlParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof authGoogleUrl>>, TError, TData>>;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getAuthGoogleUrlQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const authGoogle = (
+  authGoogleBody: AuthGoogleBody,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<AuthWithTokens>(
+    {
+      url: `/v1/auth/google`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: authGoogleBody,
+      signal,
+    },
+    options
+  );
+};
+
+export const getAuthGoogleMutationOptions = <
+  TError = AuthGoogleDefault,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authGoogle>>,
+    TError,
+    AuthGoogleMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authGoogle>>,
+  TError,
+  AuthGoogleMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["authGoogle"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authGoogle>>,
+    AuthGoogleMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return authGoogle(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AuthGoogleMutationResult = NonNullable<Awaited<ReturnType<typeof authGoogle>>>;
+export type AuthGoogleMutationBody = AuthGoogleBody;
+export type AuthGoogleMutationError = AuthGoogleDefault;
+export type AuthGoogleMutationVariables = { data: AuthGoogleBody };
+
+export const useAuthGoogle = <TError = AuthGoogleDefault, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authGoogle>>,
+      TError,
+      AuthGoogleMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof authGoogle>>,
+  TError,
+  AuthGoogleMutationVariables,
+  TContext
+> => {
+  return useMutation(getAuthGoogleMutationOptions(options), queryClient);
 };
 export const authSignOut = (
   options?: SecondParameter<typeof customInstance>,

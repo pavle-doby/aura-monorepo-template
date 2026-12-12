@@ -21,9 +21,16 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AcceptUserTermsDefault,
+  CompleteUserImageUploadBody,
+  CompleteUserImageUploadDefault,
+  CompleteUserImageUploadPathParameters,
+  CompleteUserOnboardingDefault,
   CreateUserBody,
   CreateUserDefault,
   DeleteUserDefault,
+  DeleteUserImageDefault,
+  DeleteUserImagePathParameters,
   DeleteUserPathParameters,
   GetUserDefault,
   GetUserPathParameters,
@@ -31,11 +38,21 @@ import type {
   GetUserSelfDefault,
   GetUsersDefault,
   GetUsersParams,
+  InitializeUserImageUpload201,
+  InitializeUserImageUploadBody,
+  InitializeUserImageUploadDefault,
+  InitializeUserImageUploadPathParameters,
   UpdateUserBody,
   UpdateUserDefault,
+  UpdateUserEmailBody,
+  UpdateUserEmailDefault,
+  UpdateUserPasswordBody,
+  UpdateUserPasswordDefault,
   UpdateUserPathParameters,
   UpdateUserPreferencesBody,
   UpdateUserPreferencesDefault,
+  UpdateUserProfileBody,
+  UpdateUserProfileDefault,
   User,
   UserPreferences,
   Users,
@@ -165,6 +182,616 @@ export function useGetUserSelf<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const updateUserProfile = (
+  updateUserProfileBody: UpdateUserProfileBody,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<User>(
+    {
+      url: `/v1/users/self/profile`,
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      data: updateUserProfileBody,
+      signal,
+    },
+    options
+  );
+};
+
+export const getUpdateUserProfileMutationOptions = <
+  TError = UpdateUserProfileDefault,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateUserProfile>>,
+    TError,
+    UpdateUserProfileMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateUserProfile>>,
+  TError,
+  UpdateUserProfileMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["updateUserProfile"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateUserProfile>>,
+    UpdateUserProfileMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateUserProfile(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateUserProfileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateUserProfile>>
+>;
+export type UpdateUserProfileMutationBody = UpdateUserProfileBody;
+export type UpdateUserProfileMutationError = UpdateUserProfileDefault;
+export type UpdateUserProfileMutationVariables = { data: UpdateUserProfileBody };
+
+export const useUpdateUserProfile = <TError = UpdateUserProfileDefault, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateUserProfile>>,
+      TError,
+      UpdateUserProfileMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateUserProfile>>,
+  TError,
+  UpdateUserProfileMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateUserProfileMutationOptions(options), queryClient);
+};
+export const updateUserEmail = (
+  updateUserEmailBody: UpdateUserEmailBody,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<User>(
+    {
+      url: `/v1/users/self/email`,
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      data: updateUserEmailBody,
+      signal,
+    },
+    options
+  );
+};
+
+export const getUpdateUserEmailMutationOptions = <
+  TError = UpdateUserEmailDefault,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateUserEmail>>,
+    TError,
+    UpdateUserEmailMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateUserEmail>>,
+  TError,
+  UpdateUserEmailMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["updateUserEmail"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateUserEmail>>,
+    UpdateUserEmailMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateUserEmail(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateUserEmailMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateUserEmail>>
+>;
+export type UpdateUserEmailMutationBody = UpdateUserEmailBody;
+export type UpdateUserEmailMutationError = UpdateUserEmailDefault;
+export type UpdateUserEmailMutationVariables = { data: UpdateUserEmailBody };
+
+export const useUpdateUserEmail = <TError = UpdateUserEmailDefault, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateUserEmail>>,
+      TError,
+      UpdateUserEmailMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateUserEmail>>,
+  TError,
+  UpdateUserEmailMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateUserEmailMutationOptions(options), queryClient);
+};
+export const updateUserPassword = (
+  updateUserPasswordBody: UpdateUserPasswordBody,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<void>(
+    {
+      url: `/v1/users/self/password`,
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      data: updateUserPasswordBody,
+      signal,
+    },
+    options
+  );
+};
+
+export const getUpdateUserPasswordMutationOptions = <
+  TError = UpdateUserPasswordDefault,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateUserPassword>>,
+    TError,
+    UpdateUserPasswordMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateUserPassword>>,
+  TError,
+  UpdateUserPasswordMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["updateUserPassword"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateUserPassword>>,
+    UpdateUserPasswordMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateUserPassword(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateUserPasswordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateUserPassword>>
+>;
+export type UpdateUserPasswordMutationBody = UpdateUserPasswordBody;
+export type UpdateUserPasswordMutationError = UpdateUserPasswordDefault;
+export type UpdateUserPasswordMutationVariables = { data: UpdateUserPasswordBody };
+
+export const useUpdateUserPassword = <TError = UpdateUserPasswordDefault, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateUserPassword>>,
+      TError,
+      UpdateUserPasswordMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateUserPassword>>,
+  TError,
+  UpdateUserPasswordMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateUserPasswordMutationOptions(options), queryClient);
+};
+export const completeUserOnboarding = (
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<User>(
+    { url: `/v1/users/self/onboarding/complete`, method: "POST", signal },
+    options
+  );
+};
+
+export const getCompleteUserOnboardingMutationOptions = <
+  TError = CompleteUserOnboardingDefault,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof completeUserOnboarding>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof completeUserOnboarding>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["completeUserOnboarding"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof completeUserOnboarding>>,
+    void
+  > = () => {
+    return completeUserOnboarding(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompleteUserOnboardingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof completeUserOnboarding>>
+>;
+
+export type CompleteUserOnboardingMutationError = CompleteUserOnboardingDefault;
+
+export const useCompleteUserOnboarding = <
+  TError = CompleteUserOnboardingDefault,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof completeUserOnboarding>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof completeUserOnboarding>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getCompleteUserOnboardingMutationOptions(options), queryClient);
+};
+export const acceptUserTerms = (
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<User>(
+    { url: `/v1/users/self/terms/accept`, method: "POST", signal },
+    options
+  );
+};
+
+export const getAcceptUserTermsMutationOptions = <
+  TError = AcceptUserTermsDefault,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof acceptUserTerms>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<Awaited<ReturnType<typeof acceptUserTerms>>, TError, void, TContext> => {
+  const mutationKey = ["acceptUserTerms"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptUserTerms>>, void> = () => {
+    return acceptUserTerms(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AcceptUserTermsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof acceptUserTerms>>
+>;
+
+export type AcceptUserTermsMutationError = AcceptUserTermsDefault;
+
+export const useAcceptUserTerms = <TError = AcceptUserTermsDefault, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof acceptUserTerms>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<Awaited<ReturnType<typeof acceptUserTerms>>, TError, void, TContext> => {
+  return useMutation(getAcceptUserTermsMutationOptions(options), queryClient);
+};
+export const initializeUserImageUpload = (
+  { kind }: InitializeUserImageUploadPathParameters,
+  initializeUserImageUploadBody: InitializeUserImageUploadBody,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<InitializeUserImageUpload201>(
+    {
+      url: `/v1/users/self/images/${kind}/uploads`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: initializeUserImageUploadBody,
+      signal,
+    },
+    options
+  );
+};
+
+export const getInitializeUserImageUploadMutationOptions = <
+  TError = InitializeUserImageUploadDefault,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof initializeUserImageUpload>>,
+    TError,
+    InitializeUserImageUploadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof initializeUserImageUpload>>,
+  TError,
+  InitializeUserImageUploadMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["initializeUserImageUpload"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof initializeUserImageUpload>>,
+    InitializeUserImageUploadMutationVariables
+  > = (props) => {
+    const { pathParams, data } = props ?? {};
+
+    return initializeUserImageUpload(pathParams, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type InitializeUserImageUploadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof initializeUserImageUpload>>
+>;
+export type InitializeUserImageUploadMutationBody = InitializeUserImageUploadBody;
+export type InitializeUserImageUploadMutationError = InitializeUserImageUploadDefault;
+export type InitializeUserImageUploadMutationVariables = {
+  pathParams: InitializeUserImageUploadPathParameters;
+  data: InitializeUserImageUploadBody;
+};
+
+export const useInitializeUserImageUpload = <
+  TError = InitializeUserImageUploadDefault,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof initializeUserImageUpload>>,
+      TError,
+      InitializeUserImageUploadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof initializeUserImageUpload>>,
+  TError,
+  InitializeUserImageUploadMutationVariables,
+  TContext
+> => {
+  return useMutation(getInitializeUserImageUploadMutationOptions(options), queryClient);
+};
+export const completeUserImageUpload = (
+  { kind }: CompleteUserImageUploadPathParameters,
+  completeUserImageUploadBody: CompleteUserImageUploadBody,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<User>(
+    {
+      url: `/v1/users/self/images/${kind}/uploads/complete`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: completeUserImageUploadBody,
+      signal,
+    },
+    options
+  );
+};
+
+export const getCompleteUserImageUploadMutationOptions = <
+  TError = CompleteUserImageUploadDefault,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof completeUserImageUpload>>,
+    TError,
+    CompleteUserImageUploadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof completeUserImageUpload>>,
+  TError,
+  CompleteUserImageUploadMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["completeUserImageUpload"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof completeUserImageUpload>>,
+    CompleteUserImageUploadMutationVariables
+  > = (props) => {
+    const { pathParams, data } = props ?? {};
+
+    return completeUserImageUpload(pathParams, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompleteUserImageUploadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof completeUserImageUpload>>
+>;
+export type CompleteUserImageUploadMutationBody = CompleteUserImageUploadBody;
+export type CompleteUserImageUploadMutationError = CompleteUserImageUploadDefault;
+export type CompleteUserImageUploadMutationVariables = {
+  pathParams: CompleteUserImageUploadPathParameters;
+  data: CompleteUserImageUploadBody;
+};
+
+export const useCompleteUserImageUpload = <
+  TError = CompleteUserImageUploadDefault,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof completeUserImageUpload>>,
+      TError,
+      CompleteUserImageUploadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof completeUserImageUpload>>,
+  TError,
+  CompleteUserImageUploadMutationVariables,
+  TContext
+> => {
+  return useMutation(getCompleteUserImageUploadMutationOptions(options), queryClient);
+};
+export const deleteUserImage = (
+  { kind }: DeleteUserImagePathParameters,
+  options?: SecondParameter<typeof customInstance>,
+  signal?: AbortSignal
+) => {
+  return customInstance<User>(
+    { url: `/v1/users/self/images/${kind}`, method: "DELETE", signal },
+    options
+  );
+};
+
+export const getDeleteUserImageMutationOptions = <
+  TError = DeleteUserImageDefault,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteUserImage>>,
+    TError,
+    DeleteUserImageMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteUserImage>>,
+  TError,
+  DeleteUserImageMutationVariables,
+  TContext
+> => {
+  const mutationKey = ["deleteUserImage"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && "mutationKey" in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteUserImage>>,
+    DeleteUserImageMutationVariables
+  > = (props) => {
+    const { pathParams } = props ?? {};
+
+    return deleteUserImage(pathParams, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteUserImageMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteUserImage>>
+>;
+
+export type DeleteUserImageMutationError = DeleteUserImageDefault;
+export type DeleteUserImageMutationVariables = { pathParams: DeleteUserImagePathParameters };
+
+export const useDeleteUserImage = <TError = DeleteUserImageDefault, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteUserImage>>,
+      TError,
+      DeleteUserImageMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customInstance>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteUserImage>>,
+  TError,
+  DeleteUserImageMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteUserImageMutationOptions(options), queryClient);
+};
 export const getUserPreferences = (
   options?: SecondParameter<typeof customInstance>,
   signal?: AbortSignal

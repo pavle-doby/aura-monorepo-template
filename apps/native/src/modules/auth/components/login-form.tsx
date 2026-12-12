@@ -77,10 +77,10 @@ export function LoginForm() {
               placeholder={t("auth.login.passwordPlaceholder")}
               autoComplete="current-password"
               password
-              onSubmitEditing={handleSubmit(onSubmit)}
+              onSubmitEditing={() => handleSubmit(onSubmit)()}
             />
             <FormRootError message={errors.root?.message} />
-            <Button disabled={isPending} onPress={handleSubmit(onSubmit)}>
+            <Button disabled={isPending} onPress={() => handleSubmit(onSubmit)()}>
               <Text>{t("auth.login.submit")}</Text>
             </Button>
           </FieldGroup>

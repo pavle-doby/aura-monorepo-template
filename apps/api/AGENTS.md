@@ -13,6 +13,18 @@ Each feature lives under `apps/api/src/modules/<feature>/` with this layout:
 └── openapi/       # registry.registerPath() calls — no runtime logic
 ```
 
+## External services live in `src/adapters/`
+
+Every client for a service outside this repo (Supabase, Cloudflare R2, PostHog, …) is created in `src/adapters/<service>.ts` and re-exported from `src/adapters/index.ts`. Feature code imports the instance from `api/adapters`; never import a third-party SDK (`@supabase/*`, `@aws-sdk/*`, `posthog-node`, …) or construct a client anywhere else.
+
+```ts
+import { supabase, r2Adapter } from "api/adapters";
+```
+
+## DB rows go through a `to<Entity>Dto` before leaving the API
+
+Repositories return full rows (`UserEntity`); services shape them with a mapper such as `users/services/toUserDto.ts`, which drops internal columns and turns R2 object keys into public URLs. Never return a raw row from a service.
+
 ## Request data is in `res.locals`, never `req.body`
 
 The `validate(Schema, source?)` middleware parses and writes to `res.locals.body` (default), `.query`, or `.params`. Always read from there:
@@ -63,7 +75,7 @@ Repositories contain only Drizzle queries. Return raw DB rows; let the service s
 ```ts
 export const usersRepository = {
   createUser: async (data: CreateUserReq): Promise<UserEntity[]> => {
-    return await db.insert(schema.users).values(data).returning({ ... });
+    return await db.insert(schema.users).values(data).returning();
   },
 };
 ```
@@ -109,7 +121,7 @@ router.get(
 ## Auth middleware
 
 - Protected routes: apply `handleAuth` from `apps/api/src/middleware/auth.ts`
-- On success: `res.locals.user` contains the Supabase user object
+- On success: `res.locals.user` contains the Supabase user object and `res.locals.accessToken` the raw bearer token (for Supabase admin calls such as signing out other sessions)
 - Token-authenticated clients use `Authorization: Bearer <token>`
 
 ## Public and private routes

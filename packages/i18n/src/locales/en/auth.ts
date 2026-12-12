@@ -1,4 +1,21 @@
 export const auth = {
+  google: {
+    or: "or",
+    continue: "Continue with Google",
+  },
+  termsGate: {
+    title: "Before you continue",
+    descriptionPrefix: "To keep using Aura, please read and accept our",
+    descriptionSuffix: ".",
+    accept: "Accept",
+    accepting: "Accepting…",
+    logOut: "Log Out",
+  },
+  callback: {
+    title: "Signing you in",
+    signingIn: "Finishing your Google sign-in. This only takes a moment.",
+    backToLogin: "Back to Log In",
+  },
   login: {
     title: "Log In",
     info: "Log in to your account to continue.",
@@ -11,7 +28,6 @@ export const auth = {
     forgotPassword: "Forgot your password?",
     reset: "Reset",
     resetPassword: "Reset Password",
-    loginWithGoogle: "Log In with Google",
     submit: "Log In",
     noAccount: "You don't have an account?",
     signUp: "Sign Up",
@@ -41,6 +57,10 @@ export const auth = {
     themeLabel: "Theme",
     themeDark: "Dark",
     themeLight: "Light",
+    acceptTermsPrefix: "I agree to the",
+    acceptTermsAnd: "and",
+    termsLink: "Terms of Service",
+    privacyLink: "Privacy Policy",
     submit: "Create Account",
     hasAccount: "Already have an account?",
     logIn: "Log In",

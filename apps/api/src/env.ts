@@ -6,10 +6,17 @@ export const env = process.env as {
   PORT?: string;
   SERVER_PORT: string;
   SUPABASE_URL: string;
-  SUPABASE_API_KEY: string;
+  SUPABASE_SECRET_KEY: string;
   DATABASE_URL: string;
   CORS_ENABLED_URL: string;
   NODE_ENV: "development" | "production" | "test";
   MIN_LOG_LEVEL: string;
   WEB_APP_URL: string;
+  CLOUDFLARE_R2_ACCESS_KEY_ID?: string;
+  CLOUDFLARE_R2_SECRET_ACCESS_KEY?: string;
+  CLOUDFLARE_R2_BUCKET?: string;
+  CLOUDFLARE_R2_ENDPOINT?: string;
+  CLOUDFLARE_R2_PUBLIC_URL?: string;
+  POSTHOG_API_KEY?: string;
+  POSTHOG_HOST?: string;
 };

@@ -10,8 +10,8 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "^26.3.0",
-    "lint-staged": "^17.3.0"
+    "@types/node": "^26.6.12",
+    "lint-staged": "^17.7.0"
   },
   "exports": {
     ".": {
@@ -20,7 +20,7 @@
     }
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.2"
+    "drizzle-orm": "^0.45.4"
   },
   "lint-staged": {
     "**/*.{ts,tsx}": [

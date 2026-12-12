@@ -1,17 +1,20 @@
 import {
   CreateUserReq,
   UpdateUserReq,
+  UpdateUserProfileReq,
   UpdateUserPreferencesReq,
   UserPreferences,
   Search,
   FilterUser,
-  GetAllUsersRes,
-  User,
+  PaginationRes,
 } from "@repo/contract";
 import { db, schema } from "@repo/db";
 import { UserEntity } from "@repo/db-schema";
 import { PaginationReqExtended } from "api/middleware/pagination";
-import { eq, desc, ilike, or, and, count } from "drizzle-orm";
+import { eq, desc, ilike, or, and, count, isNull } from "drizzle-orm";
+
+// Columns that hold the R2 key of one of the user's images
+export type UserImageColumn = "avatarObjectKey";
 
 export const usersRepository = {
   getUserByAuthUserId: async (authUserId: string): Promise<UserEntity | undefined> => {
@@ -29,6 +32,31 @@ export const usersRepository = {
       .from(schema.users)
       .where(eq(schema.users.email, email))
       .limit(1);
+
+    return user;
+  },
+  getByUsername: async (username: string): Promise<UserEntity | undefined> => {
+    const [user] = await db
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.username, username))
+      .limit(1);
+
+    return user;
+  },
+  completeOnboarding: async (id: string): Promise<void> => {
+    await db
+      .update(schema.users)
+      .set({ onboardingCompletedAt: new Date(), updatedAt: new Date() })
+      .where(and(eq(schema.users.id, id), isNull(schema.users.onboardingCompletedAt)));
+  },
+  acceptTerms: async (id: string, version: string): Promise<UserEntity | undefined> => {
+    const now = new Date();
+    const [user] = await db
+      .update(schema.users)
+      .set({ termsAcceptedAt: now, termsVersion: version, updatedAt: now })
+      .where(eq(schema.users.id, id))
+      .returning();
 
     return user;
   },
@@ -64,7 +92,7 @@ export const usersRepository = {
     page,
     query,
     role,
-  }: PaginationReqExtended & Partial<Search & FilterUser>): Promise<GetAllUsersRes> => {
+  }: PaginationReqExtended & Partial<Search & FilterUser>): Promise<PaginationRes<UserEntity>> => {
     const searchCondition = query
       ? or(
           ilike(schema.users.username, `%${query}%`),
@@ -75,8 +103,7 @@ export const usersRepository = {
 
     const roleFilterCondition = role ? eq(schema.users.role, role) : undefined;
 
-    const conditions = [searchCondition, roleFilterCondition].filter(Boolean);
-    const whereClause = conditions.length > 1 ? and(...conditions) : conditions[0];
+    const whereClause = and(searchCondition, roleFilterCondition);
 
     // Get total count
     const [countResult] = await db
@@ -93,11 +120,6 @@ export const usersRepository = {
       offset,
       limit,
       orderBy: [desc(schema.users.createdAt)],
-      columns: {
-        authUserId: false,
-        createdAt: false,
-        updatedAt: false,
-      },
     });
 
     return {
@@ -109,50 +131,43 @@ export const usersRepository = {
       },
     };
   },
-  getUserWithProfile: async (id: string): Promise<User | undefined> => {
+  getUserWithProfile: async (id: string): Promise<UserEntity | undefined> => {
     return await db.query.users.findFirst({
       where: eq(schema.users.id, id),
-      columns: {
-        authUserId: false,
-        createdAt: false,
-        updatedAt: false,
-      },
     });
   },
-  createUser: async (data: CreateUserReq): Promise<User[]> => {
-    return await db.insert(schema.users).values(data).returning({
-      id: schema.users.id,
-      email: schema.users.email,
-      firstName: schema.users.firstName,
-      lastName: schema.users.lastName,
-      username: schema.users.username,
-      avatarUrl: schema.users.avatarUrl,
-      bio: schema.users.bio,
-      role: schema.users.role,
-    });
+  createUser: async (data: CreateUserReq): Promise<UserEntity[]> => {
+    return await db.insert(schema.users).values(data).returning();
   },
-  updateUser: async (id: string, data: UpdateUserReq): Promise<User[]> => {
-    return await db.update(schema.users).set(data).where(eq(schema.users.id, id)).returning({
-      id: schema.users.id,
-      email: schema.users.email,
-      firstName: schema.users.firstName,
-      lastName: schema.users.lastName,
-      username: schema.users.username,
-      avatarUrl: schema.users.avatarUrl,
-      bio: schema.users.bio,
-      role: schema.users.role,
-    });
+  updateUser: async (
+    id: string,
+    data: UpdateUserReq | UpdateUserProfileReq
+  ): Promise<UserEntity[]> => {
+    return await db.update(schema.users).set(data).where(eq(schema.users.id, id)).returning();
   },
-  deleteUser: async (id: string): Promise<User[]> => {
-    return await db.delete(schema.users).where(eq(schema.users.id, id)).returning({
-      id: schema.users.id,
-      email: schema.users.email,
-      firstName: schema.users.firstName,
-      lastName: schema.users.lastName,
-      username: schema.users.username,
-      avatarUrl: schema.users.avatarUrl,
-      bio: schema.users.bio,
-      role: schema.users.role,
-    });
+  setEmail: async (id: string, email: string): Promise<UserEntity | undefined> => {
+    const [user] = await db
+      .update(schema.users)
+      .set({ email, updatedAt: new Date() })
+      .where(eq(schema.users.id, id))
+      .returning();
+
+    return user;
+  },
+  setImageObjectKey: async (
+    id: string,
+    column: UserImageColumn,
+    objectKey: string | null
+  ): Promise<UserEntity | undefined> => {
+    const [user] = await db
+      .update(schema.users)
+      .set({ [column]: objectKey, updatedAt: new Date() })
+      .where(eq(schema.users.id, id))
+      .returning();
+
+    return user;
+  },
+  deleteUser: async (id: string): Promise<UserEntity[]> => {
+    return await db.delete(schema.users).where(eq(schema.users.id, id)).returning();
   },
 };

@@ -3,6 +3,9 @@ import { AuthTokensSchema, AuthWithTokensSchema } from "api/openapi/schemas";
 import {
   ApiErrorSchema,
   AuthForgotPasswordQuerySchema,
+  AuthGoogleQuerySchema,
+  AuthGoogleUrlQuerySchema,
+  AuthGoogleUrlSchema,
   AuthLoginQuerySchema,
   AuthRefreshQuerySchema,
   AuthResetPasswordQuerySchema,
@@ -46,6 +49,47 @@ registry.registerPath({
   responses: {
     200: {
       description: "Logged in successfully",
+      content: { "application/json": { schema: AuthWithTokensSchema } },
+    },
+    default: {
+      description: "Error",
+      content: { "application/json": { schema: ApiErrorSchema } },
+    },
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/v1/auth/google/url",
+  operationId: "authGoogleUrl",
+  tags: ["Auth"],
+  request: { query: AuthGoogleUrlQuerySchema },
+  responses: {
+    200: {
+      description: "Google sign-in URL",
+      content: { "application/json": { schema: AuthGoogleUrlSchema } },
+    },
+    default: {
+      description: "Error",
+      content: { "application/json": { schema: ApiErrorSchema } },
+    },
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/v1/auth/google",
+  operationId: "authGoogle",
+  tags: ["Auth"],
+  request: {
+    body: {
+      content: { "application/json": { schema: AuthGoogleQuerySchema } },
+      required: true,
+    },
+  },
+  responses: {
+    200: {
+      description: "Signed in with Google",
       content: { "application/json": { schema: AuthWithTokensSchema } },
     },
     default: {

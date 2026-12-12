@@ -41,4 +41,8 @@ export const authErrorMessages = {
     title: "errors.auth.SAME_PASSWORD.title",
     message: "errors.auth.SAME_PASSWORD.message",
   },
+  [ErrorCodeAuth.GOOGLE_FAILED]: {
+    title: "errors.auth.GOOGLE_FAILED.title",
+    message: "errors.auth.GOOGLE_FAILED.message",
+  },
 } as const satisfies Record<ErrorCodeAuth, { title: string; message: string }>;

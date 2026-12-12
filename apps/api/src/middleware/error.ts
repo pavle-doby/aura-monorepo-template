@@ -7,6 +7,7 @@ import {
   ApiError,
 } from "@repo/contract";
 import { logger } from "api/logger";
+import { posthogAdapter } from "api/adapters";
 import postgres from "postgres";
 
 /**
@@ -35,6 +36,9 @@ export function handleError(err: unknown, _req: Request, res: Response, _next: N
     res.status(error.status).json(error);
     return;
   }
+
+  // Identity comes from the browser's PostHog headers (request context)
+  posthogAdapter.captureException(error);
 
   if (error.cause instanceof postgres.PostgresError) {
     const dbError = new UnprocessableEntityError({ error });

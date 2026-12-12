@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { UnauthorizedError, InternalServerError } from "@repo/contract";
-import { supabase } from "api/utils/supabase";
+import { supabase } from "api/adapters";
 import { ErrorCode } from "@repo/contract";
 
 function extractToken(req: Request): string | undefined {
@@ -37,6 +37,7 @@ export async function handleAuth(req: Request, res: Response, next: NextFunction
     }
 
     res.locals.user = data.user;
+    res.locals.accessToken = token;
 
     next();
   } catch (_err) {

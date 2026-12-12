@@ -1,5 +1,5 @@
 [phases.setup]
-nixPkgs = ["nodejs_22", "pnpm"]
+nixPkgs = ["nodejs_22", "pnpm", "bun"]
 
 [phases.install]
 cmds = ["pnpm i --frozen-lockfile"]

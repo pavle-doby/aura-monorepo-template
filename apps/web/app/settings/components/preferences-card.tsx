@@ -11,7 +11,11 @@ import {
   useQueryClient,
   useUpdateUserPreferences,
 } from "@repo/api-client";
-import { UserPreferencesPutQuerySchema, type UpdateUserPreferencesReq } from "@repo/contract";
+import {
+  AnalyticsEvent,
+  UserPreferencesPutQuerySchema,
+  type UpdateUserPreferencesReq,
+} from "@repo/contract";
 import { useChangeLanguage, useT } from "@repo/i18n/client";
 import { useErrorHandlingForm, useErrorHandlingQuery, useZodLocale } from "@repo/shared";
 import { Alert, AlertTitle } from "@repo/ui-web/components/alert";
@@ -21,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@repo/ui-web/component
 import { Field, FieldError, FieldGroup, FieldLabel } from "@repo/ui-web/components/field";
 import { Skeleton } from "@repo/ui-web/components/skeleton";
 import { toast } from "@repo/ui-web/components/sonner";
+import { posthogAdapter } from "@/adapters";
 
 export function PreferencesCard() {
   const { t, i18n } = useT();
@@ -74,6 +79,10 @@ export function PreferencesCard() {
         onSuccess: (updatedPreferences) => {
           queryClient.setQueryData(getGetUserPreferencesQueryKey(), updatedPreferences);
           reset(updatedPreferences);
+          posthogAdapter.capture(AnalyticsEvent.PREFERENCES_UPDATED, {
+            language: updatedPreferences.language,
+            theme: updatedPreferences.theme,
+          });
           toast.success(t("settings.updated"));
         },
         onError: (error: unknown) => {

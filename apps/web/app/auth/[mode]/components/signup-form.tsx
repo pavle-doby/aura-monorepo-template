@@ -10,7 +10,7 @@ import { z } from "zod";
 import type { TFunction } from "@repo/i18n";
 import { AlertCircleIcon, EyeIcon, EyeOffIcon } from "lucide-react";
 import { useAuthSignUp } from "@repo/api-client";
-import { AuthSignUpQuerySchema } from "@repo/contract";
+import { AnalyticsEvent, AuthSignUpQuerySchema } from "@repo/contract";
 import { useChangeLanguage, useT } from "@repo/i18n/client";
 import { useErrorHandlingForm, useZodLocale } from "@repo/shared";
 import { Card, CardContent } from "@repo/ui-web/components/card";
@@ -21,6 +21,8 @@ import { Button } from "@repo/ui-web/components/button";
 import { ButtonGroup } from "@repo/ui-web/components/button-group";
 import { cn } from "@repo/ui-web/lib/utils";
 import { saveAuthTokens } from "@/utils/token-storage";
+import { posthogAdapter } from "@/adapters";
+import { GoogleButton } from "./google-button";
 
 const createSignupFormSchema = (t: TFunction) =>
   AuthSignUpQuerySchema.extend({
@@ -98,9 +100,11 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
     signupMutate(
       { data: { firstName, lastName, email, password, language, theme } },
       {
-        onSuccess: ({ accessToken, refreshToken }) => {
+        onSuccess: ({ accessToken, refreshToken, user }) => {
+          posthogAdapter.identify(user);
+          posthogAdapter.capture(AnalyticsEvent.ACCOUNT_SIGNED_UP, { language, theme });
           saveAuthTokens(accessToken, refreshToken);
-          router.replace("/");
+          router.replace("/onboarding");
         },
         onError: (error: unknown) => {
           handleErrorForm(error as Error);
@@ -268,6 +272,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
               </Button>
             </FieldGroup>
           </form>
+          <GoogleButton />
         </CardContent>
       </Card>
       <div className="flex items-center gap-2">

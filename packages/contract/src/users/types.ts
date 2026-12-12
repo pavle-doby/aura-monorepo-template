@@ -3,9 +3,13 @@ import { UserEntity } from "@repo/db-schema";
 import { PaginationReq, PaginationRes, Search } from "../shared";
 import {
   UserGetAllQuerySchema,
+  UserEmailPutQuerySchema,
+  UserImageParamsSchema,
+  UserPasswordPutQuerySchema,
   UserPostQuerySchema,
   UserPreferencesPutQuerySchema,
   UserPreferencesSchema,
+  UserProfilePutQuerySchema,
   UserPutQuerySchema,
   UserSchema,
 } from "./schemas";
@@ -38,6 +42,31 @@ export type CreateUserRes = User;
 // PUT /users/:id → update user by id
 export type UpdateUserReq = z.infer<typeof UserPutQuerySchema>;
 export type UpdateUserRes = User | undefined;
+
+// PUT /users/self/profile → update own profile info
+export type UpdateUserProfileReq = z.infer<typeof UserProfilePutQuerySchema>;
+export type UpdateUserProfileRes = User;
+
+// POST /users/self/terms/accept → accept the current Terms of Service and Privacy Policy
+export type AcceptUserTermsRes = User;
+
+// POST /users/self/onboarding/complete → mark onboarding as finished
+export type CompleteUserOnboardingRes = User;
+
+// PUT /users/self/email → change own sign-in email
+export type UpdateUserEmailReq = z.infer<typeof UserEmailPutQuerySchema>;
+export type UpdateUserEmailRes = User;
+
+// PUT /users/self/password → change own password
+export type UpdateUserPasswordReq = z.infer<typeof UserPasswordPutQuerySchema>;
+
+// POST /users/self/images/:kind/uploads → presigned R2 upload for a new image of that kind
+// POST /users/self/images/:kind/uploads/complete → check the uploaded file and save it
+// DELETE /users/self/images/:kind → remove that image
+export type UserImageParams = z.infer<typeof UserImageParamsSchema>;
+export type UserImageKind = UserImageParams["kind"];
+export type CompleteUserImageUploadRes = User;
+export type DeleteUserImageRes = User;
 
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>;
 export type UpdateUserPreferencesReq = z.infer<typeof UserPreferencesPutQuerySchema>;

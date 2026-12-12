@@ -2,7 +2,7 @@
 name: blazing
 description: >
   Activates the Blazing (blp) agent stack: CodeGraph for codebase exploration
-  and Ponytail for simplicity enforcement.
+  and Ponytail for simplicity enforcement, plus the Supabase skills for DB work.
   Use when the user says "blazing", "blp", "use blp", "full stack mode", or
   "activate blazing". All tools stay active for the entire session.
 ---
@@ -32,10 +32,25 @@ description: >
 | `/ponytail-gain`   | Show ponytail impact scoreboard                              |
 | `/ponytail-help`   | Quick-reference for all ponytail commands                    |
 
+### Supabase skills — load before DB / Supabase work
+
+Installed via `npx skills` into `.agents/skills/` (tracked in `skills-lock.json`).
+
+| Skill                              | When                                                                                      |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| `supabase`                         | Any Supabase task — Auth, RLS, Storage, Realtime, Edge Functions, `@supabase/ssr`, errors |
+| `supabase-postgres-best-practices` | Schema/column design, indexes, RLS policies, migrations, slow queries, locking            |
+
+Repo rules override these skills:
+
+- **Never run database commands** (`pnpm db:*`, `drizzle-kit`, `psql`, Supabase CLI/SQL, migrations, test queries). Where a skill says "run/verify", hand the command to the user.
+- **Schema source of truth is Drizzle in `@repo/db-schema`** — apply the skills' SQL/RLS advice there, not as raw SQL against the database.
+
 ## Output attribution
 
 Append only what you actually used:
 
 - `codegraph_*` used → **CodeGraph 🐙**
 - Ponytail active → **Ponytail 🐴**
+- Supabase skill loaded → **Supabase ⚡**
 - Blazing active → **Blazing 🔥**

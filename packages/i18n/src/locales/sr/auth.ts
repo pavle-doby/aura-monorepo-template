@@ -1,4 +1,21 @@
 export const auth = {
+  google: {
+    or: "ili",
+    continue: "Nastavite sa Google nalogom",
+  },
+  termsGate: {
+    title: "Pre nego što nastavite",
+    descriptionPrefix: "Da biste nastavili da koristite Aura, pročitajte i prihvatite naše",
+    descriptionSuffix: ".",
+    accept: "Prihvatam",
+    accepting: "Prihvatanje…",
+    logOut: "Odjavi se",
+  },
+  callback: {
+    title: "Prijavljujemo vas",
+    signingIn: "Završavamo prijavu preko Google-a. Samo trenutak.",
+    backToLogin: "Nazad na prijavu",
+  },
   login: {
     title: "Prijava",
     info: "Prijavite se na svoj nalog da biste nastavili.",
@@ -11,7 +28,6 @@ export const auth = {
     forgotPassword: "Zaboravili ste lozinku?",
     reset: "Resetuj",
     resetPassword: "Resetuj lozinku",
-    loginWithGoogle: "Prijavite se sa Google nalogom",
     submit: "Prijava",
     noAccount: "Nemate nalog?",
     signUp: "Registrujte se",
@@ -41,6 +57,10 @@ export const auth = {
     themeLabel: "Tema",
     themeDark: "Tamna",
     themeLight: "Svetla",
+    acceptTermsPrefix: "Prihvatam",
+    acceptTermsAnd: "i",
+    termsLink: "Uslove korišćenja",
+    privacyLink: "Politiku privatnosti",
     submit: "Kreiraj nalog",
     hasAccount: "Već imate nalog?",
     logIn: "Prijavite se",

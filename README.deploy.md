@@ -20,6 +20,21 @@ Set **Watch Patterns** to:
 /packages/contract/**
 /packages/db/**
 /packages/db-schema/**
+/packages/i18n/**
+/packages/typescript-config/**
+/package.json
+/pnpm-lock.yaml
+/pnpm-workspace.yaml
+/turbo.json
+/patches/**
+```
+
+These are every workspace package `pnpm turbo build --filter=api...` builds, plus the root files that change installs or the build.
+
+The API runs on Bun (`bun src/server.ts`), which Railway's default builder (Railpack) does not install for a pnpm/Node repo, and Railpack ignores `nixpacks.toml`. Add this in **Variables** so the build image includes Bun:
+
+```text
+RAILPACK_PACKAGES=bun@1.3
 ```
 
 Railway provides `PORT`; do not set `SERVER_PORT` for this service.
@@ -53,7 +68,9 @@ Set **Watch Patterns** to:
 
 Add the variables from [`apps/web/.env.example`](./apps/web/.env.example) in **Variables** before deploying.
 
-`NEXT_PUBLIC_API_URL` is embedded in the Next.js browser bundle during `buildCommand`. Redeploy the web service after changing it.
+`NEXT_PUBLIC_API_URL` is embedded in the Next.js browser bundle during `buildCommand`. Redeploy the web service after changing it. The same goes for every other `NEXT_PUBLIC_*` value (PostHog key, `NEXT_PUBLIC_SITE_URL` for the Terms / Privacy pages, `NEXT_PUBLIC_FILES_URL`).
+
+For Google sign-in, enable the Google provider in Supabase (**Authentication → Providers → Google**) and add `<WEB_APP_URL>/auth/callback` to **Authentication → URL Configuration → Redirect URLs**, next to `<WEB_APP_URL>/auth/reset`.
 
 ## Environment, API URL, and CORS Flow
 

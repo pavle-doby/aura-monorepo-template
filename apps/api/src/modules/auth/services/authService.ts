@@ -10,6 +10,10 @@ import {
   AuthRefreshTokenRes,
   AuthForgotPasswordReq,
   AuthResetPasswordReq,
+  AuthGoogleUrlReq,
+  AuthGoogleUrlRes,
+  AuthGoogleReq,
+  AuthGoogleRes,
   User,
 } from "@repo/contract";
 import {
@@ -20,11 +24,30 @@ import {
   InternalServerError,
   TooManyRequestsError,
 } from "@repo/contract";
-import { createClient } from "@supabase/supabase-js";
 import { env } from "api/env";
-import { supabase } from "api/utils/supabase";
+import { createIsolatedSupabaseClient, supabase } from "api/adapters";
 import { authRepository } from "../repository/authRepository";
 import { CreateUser } from "../repository/types";
+import { toUserDto } from "api/modules/users/services/toUserDto";
+import type { UserEntity } from "@repo/db-schema";
+
+// Shared tail of every sign-in: the user's stored preferences plus the public user DTO
+async function withPreferences(user: UserEntity) {
+  const preferences = await authRepository.getUserPreferences(user.id);
+
+  if (!preferences) {
+    throw new InternalServerError({ code: ErrorCode.SERVER_ERROR });
+  }
+
+  return { user: toUserDto(user), preferences };
+}
+
+// Google's `full_name` → first word as first name, the rest as last name
+function splitFullName(fullName: unknown): Pick<CreateUser, "firstName" | "lastName"> {
+  const [firstName = null, ...rest] =
+    typeof fullName === "string" ? fullName.trim().split(/\s+/).filter(Boolean) : [];
+  return { firstName, lastName: rest.join(" ") || null };
+}
 
 export const authService = {
   signUp: async ({ dto }: { dto: AuthSignUpUserReq }): Promise<AuthSignUpUserRes> => {
@@ -49,14 +72,12 @@ export const authService = {
     }
 
     const authUserId = data.user!.id;
-    const username = `${dto.email.split("@")[0]}_${Math.random().toString(36).slice(2, 8)}`;
 
     const user: CreateUser = {
       authUserId,
       email: dto.email,
       firstName: dto.firstName,
       lastName: dto.lastName,
-      username,
       role: "user",
     };
 
@@ -75,16 +96,7 @@ export const authService = {
 
     if (!userDb) throw new InternalServerError({ code: ErrorCode.SERVER_ERROR });
 
-    const userDto: User = {
-      id: userDb.id,
-      email: userDb.email,
-      firstName: userDb.firstName,
-      lastName: userDb.lastName,
-      username: userDb.username,
-      avatarUrl: userDb.avatarUrl,
-      bio: userDb.bio,
-      role: userDb.role,
-    };
+    const userDto: User = toUserDto(userDb);
 
     return {
       user: userDto,
@@ -116,28 +128,59 @@ export const authService = {
       });
     }
 
-    const preferences = await authRepository.getUserPreferences(user.id);
-
-    if (!preferences) {
-      throw new InternalServerError({ code: ErrorCode.SERVER_ERROR });
-    }
-
-    const userDto: User = {
-      id: user.id,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-      username: user.username,
-      avatarUrl: user.avatarUrl,
-      bio: user.bio,
-      role: user.role,
-    };
-
     return {
-      user: userDto,
-      preferences,
+      ...(await withPreferences(user)),
       accessToken: data.session?.access_token ?? "",
       refreshToken: data.session?.refresh_token ?? "",
+    };
+  },
+
+  googleUrl: async ({ dto }: { dto: AuthGoogleUrlReq }): Promise<AuthGoogleUrlRes> => {
+    const redirectTo = new URL("/auth/callback", env.WEB_APP_URL);
+    if (dto.next) {
+      redirectTo.searchParams.set("next", dto.next);
+    }
+
+    // Implicit flow (the client default): Supabase returns the tokens in the callback URL's
+    // fragment, so the API keeps no state between this call and `google`
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: redirectTo.toString(), skipBrowserRedirect: true },
+    });
+
+    if (error || !data.url) {
+      throw new BadRequestError({ code: ErrorCodeAuth.GOOGLE_FAILED, error });
+    }
+
+    return { url: data.url };
+  },
+
+  google: async ({ dto }: { dto: AuthGoogleReq }): Promise<AuthGoogleRes> => {
+    const { data, error } = await supabase.auth.getUser(dto.accessToken);
+
+    if (error || !data.user.email) {
+      throw new UnauthorizedError({ code: ErrorCodeAuth.GOOGLE_FAILED, error });
+    }
+
+    // Supabase links a Google identity to an existing account with the same email, so a
+    // returning email user resolves to their existing row here
+    const authUser = data.user;
+    const user =
+      (await authRepository.getUserByAuthUserId(authUser.id)) ??
+      (await authRepository.createUser(
+        {
+          authUserId: authUser.id,
+          email: authUser.email!,
+          ...splitFullName(authUser.user_metadata.full_name),
+          role: "user",
+        },
+        { language: dto.language, theme: dto.theme }
+      ));
+
+    return {
+      ...(await withPreferences(user)),
+      accessToken: dto.accessToken,
+      refreshToken: dto.refreshToken,
     };
   },
 
@@ -186,9 +229,7 @@ export const authService = {
 
   resetPassword: async ({ dto }: { dto: AuthResetPasswordReq }): Promise<void> => {
     // verifyOtp stores a session on the client, so never use the shared singleton here
-    const client = createClient(env.SUPABASE_URL, env.SUPABASE_API_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    const client = createIsolatedSupabaseClient();
 
     const { error: verifyError } = await client.auth.verifyOtp({
       type: "recovery",

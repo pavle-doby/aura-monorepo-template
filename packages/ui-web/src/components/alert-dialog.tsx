@@ -6,8 +6,38 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui";
 import { cn } from "@repo/ui-web/lib/utils";
 import { Button } from "@repo/ui-web/components/button";
 
-function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
+// Lets the overlay close the dialog: Radix's AlertDialog blocks outside clicks, but here a click
+// outside counts as Cancel (Escape already does)
+const AlertDialogCloseContext = React.createContext<() => void>(() => {});
+
+function AlertDialog({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  ...props
+}: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+
+  function handleOpenChange(nextOpen: boolean) {
+    setUncontrolledOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  }
+
+  function handleClose() {
+    handleOpenChange(false);
+  }
+
+  return (
+    <AlertDialogCloseContext.Provider value={handleClose}>
+      <AlertDialogPrimitive.Root
+        data-slot="alert-dialog"
+        open={open}
+        onOpenChange={handleOpenChange}
+        {...props}
+      />
+    </AlertDialogCloseContext.Provider>
+  );
 }
 
 function AlertDialogTrigger({
@@ -22,10 +52,22 @@ function AlertDialogPortal({ ...props }: React.ComponentProps<typeof AlertDialog
 
 function AlertDialogOverlay({
   className,
+  onClick,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>) {
+  const close = React.useContext(AlertDialogCloseContext);
+
+  function handleClick(event: React.MouseEvent<HTMLDivElement>) {
+    onClick?.(event);
+
+    if (!event.defaultPrevented) {
+      close();
+    }
+  }
+
   return (
     <AlertDialogPrimitive.Overlay
+      onClick={handleClick}
       data-slot="alert-dialog-overlay"
       className={cn(
         "fixed inset-0 z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",

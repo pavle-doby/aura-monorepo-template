@@ -10,6 +10,6 @@ export function proxy(request: NextRequest): NextResponse {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|assets|favicon.ico|sw.js|site.webmanifest|manifest.webmanifest|offline.html|icons).*)",
+    "/((?!api|ingest|_next/static|_next/image|assets|favicon|sw.js|site.webmanifest|manifest.webmanifest|offline.html|icons|robots.txt).*)",
   ],
 };

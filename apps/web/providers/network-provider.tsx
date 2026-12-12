@@ -11,14 +11,23 @@ export function NetworkProvider({ children }: { children: React.ReactNode }) {
   const wasOffline = useRef(false);
 
   useEffect(() => {
+    // Toast only while the user is looking at the tab; a background tab stays quiet
+    function isPageVisible() {
+      return document.visibilityState === "visible";
+    }
+
     function handleOffline() {
-      toast.error(t("errors.offline.title"), { description: t("errors.offline.message") });
+      if (isPageVisible()) {
+        toast.error(t("errors.offline.title"), { description: t("errors.offline.message") });
+      }
       wasOffline.current = true;
     }
 
     function handleOnline() {
       if (wasOffline.current) {
-        toast.success(t("errors.backOnline.title"));
+        if (isPageVisible()) {
+          toast.success(t("errors.backOnline.title"));
+        }
         router.refresh();
       }
       wasOffline.current = false;

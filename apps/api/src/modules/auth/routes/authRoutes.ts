@@ -3,6 +3,8 @@ import { authController } from "../controllers/authController";
 import { validate } from "api/middleware/validate";
 import {
   AuthForgotPasswordQuerySchema,
+  AuthGoogleQuerySchema,
+  AuthGoogleUrlQuerySchema,
   AuthLoginQuerySchema,
   AuthRefreshQuerySchema,
   AuthResetPasswordQuerySchema,
@@ -28,6 +30,26 @@ router.post(
   validate(AuthLoginQuerySchema),
   async (req: Request, res: Response) => {
     await authController.logIn(req, res);
+  }
+);
+
+// GET /auth/google/url → Supabase's Google sign-in URL that redirects back to the web callback
+router.get(
+  //
+  "/google/url",
+  validate(AuthGoogleUrlQuerySchema, "query"),
+  async (req: Request, res: Response) => {
+    await authController.googleUrl(req, res);
+  }
+);
+
+// POST /auth/google → finish Google sign-in: verify the tokens, create the user on first sign-in
+router.post(
+  //
+  "/google",
+  validate(AuthGoogleQuerySchema),
+  async (req: Request, res: Response) => {
+    await authController.google(req, res);
   }
 );
 

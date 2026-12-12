@@ -9,4 +9,5 @@ export enum ErrorCodeAuth {
   RATE_LIMIT_EXCEEDED = "auth_rate_limit_exceeded",
   RESET_LINK_INVALID = "auth_reset_link_invalid",
   SAME_PASSWORD = "auth_same_password",
+  GOOGLE_FAILED = "auth_google_failed",
 }

@@ -5,6 +5,29 @@ export const common = {
     sr: "SR",
     en: "EN",
   },
+  confirmRemove: {
+    cancel: "Otkaži",
+    confirm: "Ukloni",
+    image: {
+      title: "Ukloniti ovu sliku?",
+      description: "Odmah se briše. Ovo ne može da se poništi.",
+    },
+  },
+  imageUpload: {
+    upload: "Otpremi fotografiju",
+    change: "Promeni",
+    update: "Podesi",
+    updateFailed: "Slika ne može da se otvori. Pokušajte ponovo da je otpremite.",
+    remove: "Ukloni",
+    hint: "JPG, PNG ili WebP, do 5 MB.",
+    crop: {
+      title: "Podesi fotografiju",
+      description: "Prevucite da je pomerite. Zumirajte da promenite veličinu.",
+      zoom: "Zum",
+      cancel: "Otkaži",
+      apply: "Primeni",
+    },
+  },
   errors: {
     offline: {
       title: "Nema internet konekcije",
@@ -84,6 +107,10 @@ export const common = {
         title: "Ista lozinka",
         message: "Nova lozinka mora biti drugačija od trenutne.",
       },
+      GOOGLE_FAILED: {
+        title: "Prijava preko Google-a nije uspela",
+        message: "Nismo uspeli da vas prijavimo preko Google-a. Pokušajte ponovo.",
+      },
     },
     user: {
       NOT_FOUND: { title: "Korisnik nije pronađen", message: "Traženi korisnik nije pronađen." },
@@ -91,6 +118,33 @@ export const common = {
         title: "Korisnik već postoji",
         message: "Nalog sa ovim podacima već postoji.",
       },
+      USERNAME_TAKEN: {
+        title: "Korisničko ime je zauzeto",
+        message: "Ovo korisničko ime je već zauzeto. Pokušajte drugo.",
+      },
+      EMAIL_TAKEN: {
+        title: "Email je zauzet",
+        message: "Nalog sa ovim email-om već postoji.",
+      },
+      WRONG_PASSWORD: {
+        title: "Pogrešna lozinka",
+        message: "Trenutna lozinka nije ispravna.",
+      },
     },
+    upload: {
+      INVALID_FILE: {
+        title: "Otpremanje nije uspelo",
+        message: "Slika mora biti JPG, PNG ili WebP datoteka do 5 MB. Pokušajte ponovo.",
+      },
+      FAILED: {
+        title: "Otpremanje nije uspelo",
+        message: "Slika nije otpremljena. Proverite vezu i pokušajte ponovo.",
+      },
+    },
+  },
+  notFound: {
+    title: "Stranica nije pronađena",
+    description: "Stranica koju tražiš ne postoji ili je premeštena.",
+    home: "Idi na početnu",
   },
 };

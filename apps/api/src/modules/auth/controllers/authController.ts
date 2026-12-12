@@ -2,6 +2,10 @@ import type { Request, Response } from "express";
 import { authService } from "../services/authService";
 import {
   AuthForgotPasswordReq,
+  AuthGoogleReq,
+  AuthGoogleRes,
+  AuthGoogleUrlReq,
+  AuthGoogleUrlRes,
   AuthLogInUserReq,
   AuthLogInUserRes,
   AuthRefreshTokenReq,
@@ -24,6 +28,18 @@ export const authController = {
       password: res.locals.body.password,
     } as AuthLogInUserReq;
     const resDto: AuthLogInUserRes = await authService.logIn({ dto: reqDto });
+    return res.status(200).json(resDto);
+  },
+
+  googleUrl: async (_req: Request, res: Response) => {
+    const query: AuthGoogleUrlReq = res.locals.query;
+    const resDto: AuthGoogleUrlRes = await authService.googleUrl({ dto: query });
+    return res.status(200).json(resDto);
+  },
+
+  google: async (_req: Request, res: Response) => {
+    const body: AuthGoogleReq = res.locals.body;
+    const resDto: AuthGoogleRes = await authService.google({ dto: body });
     return res.status(200).json(resDto);
   },
 

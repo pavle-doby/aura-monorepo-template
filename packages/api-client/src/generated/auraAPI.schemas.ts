@@ -25,13 +25,20 @@ export interface User {
    * @nullable
    */
   lastName: string | null;
-  /** @maxLength 255 */
-  username: string;
-  /** @nullable */
-  avatarUrl: string | null;
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  username: string | null;
   /** @nullable */
   bio: string | null;
   role: UserRole;
+  /** @nullable */
+  onboardingCompletedAt: string | null;
+  /** @nullable */
+  termsAcceptedAt: string | null;
+  /** @nullable */
+  avatarUrl: string | null;
 }
 
 export type UserPreferencesTheme = (typeof UserPreferencesTheme)[keyof typeof UserPreferencesTheme];
@@ -77,13 +84,20 @@ export type AuthWithTokensUser = {
    * @nullable
    */
   lastName: string | null;
-  /** @maxLength 255 */
-  username: string;
-  /** @nullable */
-  avatarUrl: string | null;
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  username: string | null;
   /** @nullable */
   bio: string | null;
   role: AuthWithTokensUserRole;
+  /** @nullable */
+  onboardingCompletedAt: string | null;
+  /** @nullable */
+  termsAcceptedAt: string | null;
+  /** @nullable */
+  avatarUrl: string | null;
 };
 
 export type AuthWithTokensPreferencesLanguage =
@@ -219,6 +233,91 @@ export type AuthLoginDefault = {
   details?: AuthLoginDefaultDetails;
 };
 
+export type AuthGoogleUrlParams = {
+  /**
+   * @pattern ^\/(?![/\\])
+   */
+  next?: string;
+};
+
+export type AuthGoogleUrl200 = {
+  url: string;
+};
+
+export type AuthGoogleUrlDefaultCode =
+  (typeof AuthGoogleUrlDefaultCode)[keyof typeof AuthGoogleUrlDefaultCode];
+
+export const AuthGoogleUrlDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type AuthGoogleUrlDefaultDetails = { [key: string]: unknown };
+
+export type AuthGoogleUrlDefault = {
+  status: number;
+  code: AuthGoogleUrlDefaultCode;
+  error?: unknown;
+  details?: AuthGoogleUrlDefaultDetails;
+};
+
+export type AuthGoogleBodyLanguage =
+  (typeof AuthGoogleBodyLanguage)[keyof typeof AuthGoogleBodyLanguage];
+
+export const AuthGoogleBodyLanguage = {
+  en: "en",
+  sr: "sr",
+} as const;
+
+export type AuthGoogleBodyTheme = (typeof AuthGoogleBodyTheme)[keyof typeof AuthGoogleBodyTheme];
+
+export const AuthGoogleBodyTheme = {
+  light: "light",
+  dark: "dark",
+} as const;
+
+export type AuthGoogleBody = {
+  /** @minLength 1 */
+  accessToken: string;
+  /** @minLength 1 */
+  refreshToken: string;
+  language: AuthGoogleBodyLanguage;
+  theme: AuthGoogleBodyTheme;
+};
+
+export type AuthGoogleDefaultCode =
+  (typeof AuthGoogleDefaultCode)[keyof typeof AuthGoogleDefaultCode];
+
+export const AuthGoogleDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type AuthGoogleDefaultDetails = { [key: string]: unknown };
+
+export type AuthGoogleDefault = {
+  status: number;
+  code: AuthGoogleDefaultCode;
+  error?: unknown;
+  details?: AuthGoogleDefaultDetails;
+};
+
 export type AuthRefreshTokenBody = {
   /** @minLength 1 */
   refreshToken: string;
@@ -333,6 +432,288 @@ export type GetUserSelfDefault = {
   code: GetUserSelfDefaultCode;
   error?: unknown;
   details?: GetUserSelfDefaultDetails;
+};
+
+export type UpdateUserProfileBody = {
+  /**
+   * @minLength 3
+   * @maxLength 30
+   * @pattern ^[a-z0-9._]+$
+   */
+  username: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  firstName: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  lastName: string;
+  /**
+   * @maxLength 160
+   * @nullable
+   */
+  bio?: string | null;
+};
+
+export type UpdateUserProfileDefaultCode =
+  (typeof UpdateUserProfileDefaultCode)[keyof typeof UpdateUserProfileDefaultCode];
+
+export const UpdateUserProfileDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type UpdateUserProfileDefaultDetails = { [key: string]: unknown };
+
+export type UpdateUserProfileDefault = {
+  status: number;
+  code: UpdateUserProfileDefaultCode;
+  error?: unknown;
+  details?: UpdateUserProfileDefaultDetails;
+};
+
+export type UpdateUserEmailBody = {
+  email: string;
+  /** @minLength 1 */
+  currentPassword: string;
+  signOutOthers?: boolean;
+};
+
+export type UpdateUserEmailDefaultCode =
+  (typeof UpdateUserEmailDefaultCode)[keyof typeof UpdateUserEmailDefaultCode];
+
+export const UpdateUserEmailDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type UpdateUserEmailDefaultDetails = { [key: string]: unknown };
+
+export type UpdateUserEmailDefault = {
+  status: number;
+  code: UpdateUserEmailDefaultCode;
+  error?: unknown;
+  details?: UpdateUserEmailDefaultDetails;
+};
+
+export type UpdateUserPasswordBody = {
+  /** @minLength 1 */
+  currentPassword: string;
+  /** @minLength 6 */
+  password: string;
+  signOutOthers?: boolean;
+};
+
+export type UpdateUserPasswordDefaultCode =
+  (typeof UpdateUserPasswordDefaultCode)[keyof typeof UpdateUserPasswordDefaultCode];
+
+export const UpdateUserPasswordDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type UpdateUserPasswordDefaultDetails = { [key: string]: unknown };
+
+export type UpdateUserPasswordDefault = {
+  status: number;
+  code: UpdateUserPasswordDefaultCode;
+  error?: unknown;
+  details?: UpdateUserPasswordDefaultDetails;
+};
+
+export type CompleteUserOnboardingDefaultCode =
+  (typeof CompleteUserOnboardingDefaultCode)[keyof typeof CompleteUserOnboardingDefaultCode];
+
+export const CompleteUserOnboardingDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type CompleteUserOnboardingDefaultDetails = { [key: string]: unknown };
+
+export type CompleteUserOnboardingDefault = {
+  status: number;
+  code: CompleteUserOnboardingDefaultCode;
+  error?: unknown;
+  details?: CompleteUserOnboardingDefaultDetails;
+};
+
+export type AcceptUserTermsDefaultCode =
+  (typeof AcceptUserTermsDefaultCode)[keyof typeof AcceptUserTermsDefaultCode];
+
+export const AcceptUserTermsDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type AcceptUserTermsDefaultDetails = { [key: string]: unknown };
+
+export type AcceptUserTermsDefault = {
+  status: number;
+  code: AcceptUserTermsDefaultCode;
+  error?: unknown;
+  details?: AcceptUserTermsDefaultDetails;
+};
+
+export type InitializeUserImageUploadPathParameters = {
+  kind: "avatar";
+};
+export type InitializeUserImageUploadBodyMimeType =
+  (typeof InitializeUserImageUploadBodyMimeType)[keyof typeof InitializeUserImageUploadBodyMimeType];
+
+export const InitializeUserImageUploadBodyMimeType = {
+  "image/jpeg": "image/jpeg",
+  "image/png": "image/png",
+  "image/webp": "image/webp",
+} as const;
+
+export type InitializeUserImageUploadBody = {
+  mimeType: InitializeUserImageUploadBodyMimeType;
+  /**
+   * @maximum 5242880
+   * @exclusiveMinimum 0
+   */
+  size: number;
+};
+
+export type InitializeUserImageUpload201RequiredHeaders = {
+  "Content-Type": string;
+};
+
+export type InitializeUserImageUpload201 = {
+  objectKey: string;
+  uploadUrl: string;
+  requiredHeaders: InitializeUserImageUpload201RequiredHeaders;
+  publicUrl: string;
+};
+
+export type InitializeUserImageUploadDefaultCode =
+  (typeof InitializeUserImageUploadDefaultCode)[keyof typeof InitializeUserImageUploadDefaultCode];
+
+export const InitializeUserImageUploadDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type InitializeUserImageUploadDefaultDetails = { [key: string]: unknown };
+
+export type InitializeUserImageUploadDefault = {
+  status: number;
+  code: InitializeUserImageUploadDefaultCode;
+  error?: unknown;
+  details?: InitializeUserImageUploadDefaultDetails;
+};
+
+export type CompleteUserImageUploadPathParameters = {
+  kind: "avatar";
+};
+export type CompleteUserImageUploadBody = {
+  /** @minLength 1 */
+  objectKey: string;
+};
+
+export type CompleteUserImageUploadDefaultCode =
+  (typeof CompleteUserImageUploadDefaultCode)[keyof typeof CompleteUserImageUploadDefaultCode];
+
+export const CompleteUserImageUploadDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type CompleteUserImageUploadDefaultDetails = { [key: string]: unknown };
+
+export type CompleteUserImageUploadDefault = {
+  status: number;
+  code: CompleteUserImageUploadDefaultCode;
+  error?: unknown;
+  details?: CompleteUserImageUploadDefaultDetails;
+};
+
+export type DeleteUserImagePathParameters = {
+  kind: "avatar";
+};
+export type DeleteUserImageDefaultCode =
+  (typeof DeleteUserImageDefaultCode)[keyof typeof DeleteUserImageDefaultCode];
+
+export const DeleteUserImageDefaultCode = {
+  forbidden: "forbidden",
+  unauthorized: "unauthorized",
+  not_found: "not_found",
+  server_error: "server_error",
+  not_found_endpoint: "not_found_endpoint",
+  no_token: "no_token",
+  invalid_token: "invalid_token",
+  auth_check_failed: "auth_check_failed",
+  validation_error: "validation_error",
+  invalid_pagination_params: "invalid_pagination_params",
+} as const;
+
+export type DeleteUserImageDefaultDetails = { [key: string]: unknown };
+
+export type DeleteUserImageDefault = {
+  status: number;
+  code: DeleteUserImageDefaultCode;
+  error?: unknown;
+  details?: DeleteUserImageDefaultDetails;
 };
 
 export type GetUserPreferencesDefaultCode =
@@ -474,13 +855,16 @@ export type CreateUserBody = {
    * @nullable
    */
   lastName?: string | null;
-  /** @maxLength 255 */
-  username: string;
-  /** @nullable */
-  avatarUrl?: string | null;
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  username?: string | null;
   /** @nullable */
   bio?: string | null;
   role?: CreateUserBodyRole;
+  /** @nullable */
+  onboardingCompletedAt?: string | null;
 };
 
 export type CreateUserDefaultCode =
@@ -556,13 +940,16 @@ export type UpdateUserBody = {
    * @nullable
    */
   lastName?: string | null;
-  /** @maxLength 255 */
-  username?: string;
-  /** @nullable */
-  avatarUrl?: string | null;
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  username?: string | null;
   /** @nullable */
   bio?: string | null;
   role?: UpdateUserBodyRole;
+  /** @nullable */
+  onboardingCompletedAt?: string | null;
 };
 
 export type UpdateUserDefaultCode =

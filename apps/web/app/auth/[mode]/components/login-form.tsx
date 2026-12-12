@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTheme } from "next-themes";
 import { AlertCircleIcon, EyeIcon, EyeOffIcon } from "lucide-react";
 import { useAuthLogin } from "@repo/api-client";
-import { AuthLoginQuerySchema, type AuthLogInUserReq } from "@repo/contract";
+import { AnalyticsEvent, AuthLoginQuerySchema, type AuthLogInUserReq } from "@repo/contract";
 import { useChangeLanguage, useT } from "@repo/i18n/client";
 import { useErrorHandlingForm, useZodLocale } from "@repo/shared";
 import { Card, CardContent } from "@repo/ui-web/components/card";
@@ -16,17 +16,17 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@repo/ui-web/componen
 import { Input } from "@repo/ui-web/components/input";
 import { Alert, AlertTitle } from "@repo/ui-web/components/alert";
 import { Button } from "@repo/ui-web/components/button";
-import { Separator } from "@repo/ui-web/components/separator";
 import { cn } from "@repo/ui-web/lib/utils";
 import { saveAuthTokens } from "@/utils/token-storage";
+import { safeNext } from "@/utils/safe-next";
+import { posthogAdapter } from "@/adapters";
+import { GoogleButton } from "./google-button";
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"div">) {
   const id = useId();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next");
-  // Only same-origin paths, never absolute URLs or `//host` / `/\\host`
-  const nextPath = next && /^\/(?![/\\])/.test(next) ? next : "/";
+  const nextPath = safeNext(searchParams.get("next"));
 
   const { t, i18n } = useT();
   const changeLanguage = useChangeLanguage();
@@ -56,7 +56,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
     loginMutate(
       { data },
       {
-        onSuccess: async ({ accessToken, refreshToken, preferences }) => {
+        onSuccess: async ({ accessToken, refreshToken, preferences, user }) => {
+          posthogAdapter.identify(user);
+          posthogAdapter.capture(AnalyticsEvent.USER_LOGGED_IN);
           saveAuthTokens(accessToken, refreshToken);
           await changeLanguage(preferences.language);
           setTheme(preferences.theme);
@@ -129,15 +131,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               </Button>
             </FieldGroup>
           </form>
-          <div className="flex items-center gap-3">
-            <Separator className="flex-1" />
-            <span className="text-sm text-muted-foreground">or</span>
-            <Separator className="flex-1" />
-          </div>
-          <Button variant="outline" className="w-full gap-2" type="button">
-            <GoogleIcon />
-            {t("auth.login.loginWithGoogle")}
-          </Button>
+          <GoogleButton next={nextPath} />
         </CardContent>
       </Card>
       <div className="flex items-center gap-2">
@@ -147,18 +141,5 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
         </Link>
       </div>
     </div>
-  );
-}
-
-// TODO: Think of moving this to some reusable place
-function GoogleIcon() {
-  return (
-    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-      <title>Google</title>
-      <path
-        fill="white"
-        d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
-      />
-    </svg>
   );
 }

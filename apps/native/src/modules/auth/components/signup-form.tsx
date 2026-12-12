@@ -149,7 +149,7 @@ export function SignupForm() {
               )}
             />
             <FormRootError message={errors.root?.message} />
-            <Button disabled={isPending} onPress={handleSubmit(onSubmit)}>
+            <Button disabled={isPending} onPress={() => handleSubmit(onSubmit)()}>
               <Text>{t("auth.signup.submit")}</Text>
             </Button>
           </FieldGroup>
